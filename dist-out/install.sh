@@ -9,12 +9,13 @@ set -euo pipefail
 
 REPO="kundeng/Veles"
 TAG="dashboard-latest"
+VERSION="0.6.1"
 DEST="${VELES_INSTALL_DIR:-$HOME/.cargo/bin}"
 
 os="$(uname -s)"; arch="$(uname -m)"
 case "$os-$arch" in
-  Darwin-arm64)        asset="veles-0.6.0-dashboard-aarch64-apple-darwin.tar.gz" ;;
-  Linux-x86_64)        asset="veles-0.6.0-dashboard-x86_64-unknown-linux-gnu.tar.gz" ;;
+  Darwin-arm64)        asset="veles-$VERSION-dashboard-aarch64-apple-darwin.tar.gz" ;;
+  Linux-x86_64)        asset="veles-$VERSION-dashboard-x86_64-unknown-linux-gnu.tar.gz" ;;
   *) echo "No prebuilt veles for $os-$arch. Build from source: cargo build --release -p veles-cli --features dashboard" >&2; exit 1 ;;
 esac
 

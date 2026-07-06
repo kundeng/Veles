@@ -541,13 +541,48 @@ impl VelesIndex {
     ) -> anyhow::Result<Vec<SearchResult>> {
         // Recall stage: never pull fewer than we intend to return.
         let recall = k_recall.max(top_k);
-        let mut results =
-            self.search(query, recall, mode, alpha, filter_languages, filter_paths);
 
         let Some(reranker) = reranker else {
             // No transformer → identical to `search`, just bounded to top_k.
+            let mut results =
+                self.search(query, recall, mode, alpha, filter_languages, filter_paths);
             results.truncate(top_k);
             return Ok(results);
+        };
+
+        // Rerank recall: the transformer IS the semantic stage, so the recall
+        // stage's only job is high *lexical* recall. On prose the static
+        // (model2vec) channel is noise-floor, and hybrid RRF blends it in — which
+        // demotes a strong BM25 hit below the recall window before the reranker
+        // ever sees it. So for the fuzzy modes we feed the reranker the UNION of
+        // BM25 and semantic recall (deduped), guaranteeing strong lexical hits
+        // reach the transformer. Regex is a deliberate literal lane — leave it.
+        let mut results = if mode == SearchMode::Regex {
+            self.search(query, recall, mode, alpha, filter_languages, filter_paths)
+        } else {
+            let bm25 =
+                self.search(query, recall, SearchMode::Bm25, alpha, filter_languages, filter_paths);
+            let sem = self.search(
+                query,
+                recall,
+                SearchMode::Semantic,
+                alpha,
+                filter_languages,
+                filter_paths,
+            );
+            let mut seen = std::collections::HashSet::new();
+            let mut union = Vec::with_capacity(bm25.len() + sem.len());
+            for r in bm25.into_iter().chain(sem) {
+                let key = (
+                    r.chunk.file_path.clone(),
+                    r.chunk.start_line,
+                    r.chunk.end_line,
+                );
+                if seen.insert(key) {
+                    union.push(r);
+                }
+            }
+            union
         };
         if results.is_empty() {
             return Ok(results);

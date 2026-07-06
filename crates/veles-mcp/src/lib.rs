@@ -86,6 +86,37 @@ pub mod coordinator;
 mod dashboard;
 mod watch;
 
+/// Returned in the MCP `initialize` result. This is how an agent learns *when*
+/// and *how* to reach for veles, so keep it concrete and decision-oriented.
+const SERVER_INSTRUCTIONS: &str = "\
+veles is a local hybrid search + symbol-navigation index over a codebase OR a prose corpus \
+(Markdown, plain text, .rst, Quarto/.qmd, R Markdown/.rmd; subtitle/caption files .srt/.vtt index as plain text). \
+It is offline and CPU-only; the index is cached per repo after the first call, so repeated queries are fast.
+
+WHICH TOOL:
+- `search` — find code or prose by meaning or keyword. Your default for 'where is X', 'how is Y done', or any content lookup.
+- `defs` — jump to the definition of a symbol you already know by name (functions, structs, classes...). Precise; prefer over `search` when you have the exact name.
+- `refs` — find references/call-sites of a symbol.
+- `symbols` — outline one file (its definitions) instead of reading the whole file.
+- `find_related` — given a (file, line) from a prior `search` hit, find semantically similar chunks.
+- `stats` — file/chunk counts and per-language breakdown for a repo.
+
+SEARCH MODE (the `mode` arg):
+- 'hybrid' (default) — BM25 + semantic, RRF-fused. Best for most queries.
+- 'bm25' — exact identifiers/tokens (snake_case, error codes, API names).
+- 'regex' (alias 'grep') — literal/regex substring over raw text, case-insensitive; use when you need grep-exact matches or morphological variants BM25 misses.
+- 'semantic' — dense only; rarely needed given hybrid.
+
+PROSE / NATURAL-LANGUAGE QUERIES (docs, transcripts, notes): set `rerank: true`. \
+The static index alone is weak on prose; rerank re-scores the top candidates with a real transformer served \
+by a local /v1/embeddings server (LM Studio :1234 or ollama :11434 — auto-detected; must be running with an embedding model). \
+Rerank is a bi-encoder over chunk text: it ranks passages by semantic similarity, so a short punchy line may rank below a richer passage on the same topic — if a specific phrase matters, also try `mode: 'regex'`.
+
+EFFICIENCY:
+- Narrow noisy queries: `path` globs (e.g. ['**/*.srt', 'src/**/*.rs']), `exclude` globs, `lang` (code languages only; do NOT filter prose by a made-up language — narrow prose by `path`), and `min_score`.
+- Token-cheap output: `format: 'locations'` (path:line only) or `format: 'paths'` (unique files, best-first) to scan before pulling full snippets; use 'compact' for one-line hits, 'json'/'jsonl' for programmatic use.
+- `repo` is a local directory path or an https:// git URL; pass the project root.";
+
 // ── JSON-RPC Types ────────────────────────────────────────────────────────
 
 #[derive(Debug, Deserialize)]
@@ -828,6 +859,7 @@ impl McpServer {
                 "tools": {}
             },
             "serverInfo": self.server_info,
+            "instructions": SERVER_INSTRUCTIONS,
         }))
     }
 

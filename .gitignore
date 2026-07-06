@@ -49,3 +49,8 @@ settings.local.json
 .veles
 .mcp.json
 CLAUDE.md
+
+# release binaries live in GitHub Releases, not git
+dist-out/*.tar.gz
+dist-out/veles
+dist-out/veles-linux-x86_64
