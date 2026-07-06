@@ -33,7 +33,7 @@ Originally inspired by [Semble](https://github.com/MinishLab/semble) — Veles s
 
 - **Persistent index** under `<repo>/.veles/` — searches reuse the cache and finish in tens of milliseconds. Incremental `update` keeps embeddings of unchanged files.
 - **Hybrid search** with Reciprocal Rank Fusion (RRF) blending BM25 and semantic scores
-- **Code *and* prose** — indexes source plus Markdown, plain text, reStructuredText, **Quarto (`.qmd`)** and **R Markdown (`.rmd`)** natively (`index --include-text-files`)
+- **Code *and* prose** — indexes source plus Markdown, plain text, reStructuredText, **Quarto (`.qmd`)** and **R Markdown (`.rmd`)** natively (`index --include-text-files`). Subtitle/caption files (`.srt`, `.vtt`) are indexed as plain text — veles stays format-blind, so narrow to them with a path glob (`-g '**/*.srt'`), not a language filter
 - **Size-aware chunking** — code chunks by line windows; **prose chunks by a ~1200-character budget (~300 tokens) with ~15% overlap** so a long document or transcript no longer returns as one giant blob. See [`docs/guides/chunking.md`](docs/guides/chunking.md)
 - **Transformer rerank for prose** — `search --rerank` re-scores the top candidates with a real transformer served by a local LM Studio / ollama `/v1/embeddings` endpoint; the base index stays CPU-only. See [`docs/guides/search-quickstart.md`](docs/guides/search-quickstart.md)
 - **Tree-sitter symbol commands** — `symbols` / `defs` / `refs` for Rust, Python, JavaScript, TypeScript, Go

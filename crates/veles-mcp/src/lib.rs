@@ -128,7 +128,7 @@ fn tools() -> Vec<Tool> {
     vec![
         Tool {
             name: "search".into(),
-            description: "Search a codebase OR a prose corpus (Markdown, text, .rst, Quarto/.qmd, R Markdown/.rmd, subtitles/.srt/.vtt) with a natural-language or code query. Pass `repo` as a local directory path or an https:// git URL. The index is cached after the first call, so repeat queries are fast. Use `lang`, `path`, `exclude`, and `min_score` to narrow noisy queries. For prose relevance set `rerank: true`.".into(),
+            description: "Search a codebase OR a prose corpus (Markdown, plain text, .rst, Quarto/.qmd, R Markdown/.rmd; subtitle/caption files .srt/.vtt are indexed as plain text) with a natural-language or code query. Pass `repo` as a local directory path or an https:// git URL. The index is cached after the first call, so repeat queries are fast. Use `lang`, `path`, `exclude`, and `min_score` to narrow noisy queries (narrow to a text format with a `path` glob like '**/*.srt', not `lang`). For prose relevance set `rerank: true`.".into(),
             input_schema: json!({
                 "type": "object",
                 "properties": {

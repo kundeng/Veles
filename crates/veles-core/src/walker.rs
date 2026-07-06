@@ -308,20 +308,22 @@ pub static FILE_TYPES: &[(&str, FileType)] = &[
             category: FileCategory::Document,
         },
     ),
-    // Subtitle / caption transcripts (SubRip, WebVTT) — video/audio transcripts.
-    // Prose category; the timestamp/index cue lines are minor noise the prose
-    // chunker tolerates (sentence text dominates each chunk).
+    // Subtitle / caption transcripts (SubRip, WebVTT). veles stays format-blind:
+    // these are just plain `text` (so `--include-text-files` indexes them and the
+    // prose chunker applies). No special language identity — narrow by path glob
+    // (`-g '**/*.srt'`), not a pretend `-l srt`. Any cue-line stripping is a
+    // transform-pipeline concern, not core.
     (
         ".srt",
         FileType {
-            language: "srt",
+            language: "text",
             category: FileCategory::Document,
         },
     ),
     (
         ".vtt",
         FileType {
-            language: "vtt",
+            language: "text",
             category: FileCategory::Document,
         },
     ),
@@ -509,8 +511,9 @@ mod tests {
         assert_eq!(language_for_path(Path::new("report.qmd")), Some("quarto"));
         assert_eq!(language_for_path(Path::new("analysis.rmd")), Some("rmarkdown"));
         assert_eq!(language_for_path(Path::new("Analysis.Rmd")), Some("rmarkdown"));
-        assert_eq!(language_for_path(Path::new("captions.srt")), Some("srt"));
-        assert_eq!(language_for_path(Path::new("captions.vtt")), Some("vtt"));
+        // Subtitles/captions are plain text, not a distinct "language".
+        assert_eq!(language_for_path(Path::new("captions.srt")), Some("text"));
+        assert_eq!(language_for_path(Path::new("captions.vtt")), Some("text"));
         assert_eq!(language_for_path(Path::new("Makefile")), None);
     }
 
