@@ -33,6 +33,9 @@ Originally inspired by [Semble](https://github.com/MinishLab/semble) — Veles s
 
 - **Persistent index** under `<repo>/.veles/` — searches reuse the cache and finish in tens of milliseconds. Incremental `update` keeps embeddings of unchanged files.
 - **Hybrid search** with Reciprocal Rank Fusion (RRF) blending BM25 and semantic scores
+- **Code *and* prose** — indexes source plus Markdown, plain text, reStructuredText, **Quarto (`.qmd`)** and **R Markdown (`.rmd`)** natively (`index --include-text-files`)
+- **Size-aware chunking** — code chunks by line windows; **prose chunks by a ~1200-character budget (~300 tokens) with ~15% overlap** so a long document or transcript no longer returns as one giant blob. See [`docs/guides/chunking.md`](docs/guides/chunking.md)
+- **Transformer rerank for prose** — `search --rerank` re-scores the top candidates with a real transformer served by a local LM Studio / ollama `/v1/embeddings` endpoint; the base index stays CPU-only. See [`docs/guides/search-quickstart.md`](docs/guides/search-quickstart.md)
 - **Tree-sitter symbol commands** — `symbols` / `defs` / `refs` for Rust, Python, JavaScript, TypeScript, Go
 - **Identifier-aware tokenizer** — splits camelCase, snake_case, and mixed-script names
 - **Query-type detection** — symbol queries lean BM25, natural language leans semantic
@@ -100,6 +103,21 @@ veles search "auth flow"    -m semantic               # fuzzy concept
 veles search "auth"  -l rust,python                   # language filter
 veles search "X"     -g 'src/**/*.rs' -x 'src/legacy/**'   # glob include / exclude
 veles search "BM25"  --min-score 0.4                  # drop weak hits
+veles search "cursing" -m regex                       # literal/regex substring (grep parity)
+```
+
+### Prose, docs & transcripts
+
+Index non-code text (Markdown, `.txt`, `.rst`, `.qmd`, `.rmd`) and search it. Prose is
+chunked by a character budget (not line count), so hits are passage-sized, not whole files.
+For real relevance on prose, add `--rerank` (needs a local embeddings server running):
+
+```sh
+veles index ~/notes --include-text-files              # index prose (also .qmd/.rmd)
+veles search "gpu speedup" ~/notes                     # static hybrid (fast, coarse)
+veles search "gpu speedup" ~/notes --rerank            # transformer rerank via local server
+#   --rerank auto-detects LM Studio (:1234) then ollama (:11434); override with
+#   --rerank-url / --rerank-model or $VELES_RERANK_URL / $VELES_RERANK_MODEL
 ```
 
 ### Symbols (tree-sitter)

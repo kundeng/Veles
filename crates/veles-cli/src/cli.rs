@@ -54,7 +54,12 @@ pub enum Commands {
         /// Number of results.
         #[arg(short, long, default_value = "5")]
         top_k: usize,
-        /// Search mode.
+        /// Search mode: `hybrid` (BM25 + semantic, RRF-fused — the default),
+        /// `semantic` (dense embeddings only — fuzzy/concept queries),
+        /// `bm25` (sparse only — exact identifiers/tokens), or
+        /// `regex` (alias `grep`: literal/regex substring over raw text,
+        /// case-insensitive — catches morphological variants BM25 misses).
+        /// For prose relevance, add `--rerank`.
         #[arg(short, long, default_value = "hybrid")]
         mode: String,
         /// Output format. Default `auto`: pretty in a terminal, compact when

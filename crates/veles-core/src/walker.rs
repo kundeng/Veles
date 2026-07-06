@@ -285,6 +285,22 @@ pub static FILE_TYPES: &[(&str, FileType)] = &[
             category: FileCategory::Document,
         },
     ),
+    // Quarto and R Markdown — literate-document supersets of Markdown. Prose
+    // category so they chunk by character budget (see chunker::is_prose_language).
+    (
+        ".qmd",
+        FileType {
+            language: "quarto",
+            category: FileCategory::Document,
+        },
+    ),
+    (
+        ".rmd",
+        FileType {
+            language: "rmarkdown",
+            category: FileCategory::Document,
+        },
+    ),
     (
         ".rst",
         FileType {
@@ -473,6 +489,9 @@ mod tests {
         assert_eq!(language_for_path(Path::new("main.rs")), Some("rust"));
         assert_eq!(language_for_path(Path::new("app.py")), Some("python"));
         assert_eq!(language_for_path(Path::new("readme.md")), Some("markdown"));
+        assert_eq!(language_for_path(Path::new("report.qmd")), Some("quarto"));
+        assert_eq!(language_for_path(Path::new("analysis.rmd")), Some("rmarkdown"));
+        assert_eq!(language_for_path(Path::new("Analysis.Rmd")), Some("rmarkdown"));
         assert_eq!(language_for_path(Path::new("Makefile")), None);
     }
 

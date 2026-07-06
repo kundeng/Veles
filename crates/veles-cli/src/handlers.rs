@@ -46,7 +46,10 @@ pub fn handle_search(
     // fresh build here is code-only by design — there is no per-query
     // `--include-text-files` footgun anymore.
     let index = open_index(&path, multilingual, false, !no_cache)?;
-    let search_mode = mode.parse::<SearchMode>().unwrap_or(SearchMode::Hybrid);
+    // Surface a typo (`--mode semanticc`) instead of silently searching hybrid.
+    let search_mode = mode
+        .parse::<SearchMode>()
+        .map_err(|e| anyhow::anyhow!("{e}. Valid modes: hybrid, semantic, bm25, regex (grep)"))?;
 
     let glob_paths = resolve_path_filter(&index, &path_glob, &exclude_glob)?;
     let lang_slice: Option<&[String]> = if lang.is_empty() { None } else { Some(&lang) };
