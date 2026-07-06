@@ -50,11 +50,17 @@ Originally inspired by [Semble](https://github.com/MinishLab/semble) — Veles s
 
 ## Install
 
-**This fork (dashboard + prose/rerank build) — recommended.** Prebuilt `veles`
-binary for macOS (arm64) and Linux (x86_64), auto-signed on macOS. Use this on
-every machine so they all get the same fork build:
+**This fork (dashboard + prose/rerank build) — recommended.** One installer, same
+one-liner on every machine — it auto-detects your OS/arch and pulls the right binary:
+
+| Platform | Prebuilt binary | Notes |
+|---|---|---|
+| **Linux x86_64** | ✅ `…-x86_64-unknown-linux-gnu.tar.gz` | needs **glibc ≥ 2.30** (Ubuntu 20.04+, Debian 11+, RHEL 8+) — older distros: build from source |
+| **macOS arm64** (Apple Silicon) | ✅ `…-aarch64-apple-darwin.tar.gz` | ad-hoc signed on install |
+| Linux arm64 / macOS x86_64 / Windows | ⛔ not prebuilt | build from source: `cargo build --release -p veles-cli --features dashboard` |
 
 ```sh
+# Linux and macOS — same command:
 curl -fsSL https://github.com/kundeng/Veles/releases/download/dashboard-latest/install.sh | bash
 # installs to ~/.cargo/bin/veles (override with VELES_INSTALL_DIR=...)
 # checksums: releases/download/dashboard-latest/SHA256SUMS.txt
