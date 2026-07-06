@@ -135,6 +135,13 @@ veles search "gpu speedup" ~/notes --rerank            # transformer rerank via 
 #   --rerank-url / --rerank-model or $VELES_RERANK_URL / $VELES_RERANK_MODEL
 ```
 
+**Which mode? A rule of thumb.** If you remember the exact words the source used,
+`-m bm25` (tokens) or `-m regex` (literal phrase) finds it directly. If you only
+remember the gist, use `--rerank` and phrase the query in the *source's own
+vocabulary*, not an abstract summary — rerank is a bi-encoder, so an abstract
+paraphrase can rank a short, on-point line below a wordier passage. (A cross-encoder
+`/rerank` model would close that gap; it's a deferred option.)
+
 ### Symbols (tree-sitter)
 
 ```sh

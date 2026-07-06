@@ -112,6 +112,8 @@ The static index alone is weak on prose; rerank re-scores the top candidates wit
 by a local /v1/embeddings server (LM Studio :1234 or ollama :11434 — auto-detected; must be running with an embedding model). \
 Rerank is a bi-encoder over chunk text: it ranks passages by semantic similarity, so a short punchy line may rank below a richer passage on the same topic — if a specific phrase matters, also try `mode: 'regex'`.
 
+RULE OF THUMB for choosing how to search: if you (or the user) recall the exact words the source used, prefer `mode: 'bm25'` (tokens) or `mode: 'regex'` (literal phrase) — they find it directly. If you only have the gist, use `rerank: true` and phrase the query in the SOURCE's vocabulary, not an abstract paraphrase (an abstract summary can miss a terse line the source actually contains).
+
 EFFICIENCY:
 - Narrow noisy queries: `path` globs (e.g. ['**/*.srt', 'src/**/*.rs']), `exclude` globs, `lang` (code languages only; do NOT filter prose by a made-up language — narrow prose by `path`), and `min_score`.
 - Token-cheap output: `format: 'locations'` (path:line only) or `format: 'paths'` (unique files, best-first) to scan before pulling full snippets; use 'compact' for one-line hits, 'json'/'jsonl' for programmatic use.

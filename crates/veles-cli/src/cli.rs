@@ -44,7 +44,12 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Commands {
-    /// Search a codebase with a natural-language or code query.
+    /// Search a codebase or prose corpus by meaning or keyword.
+    ///
+    /// Rule of thumb for picking a mode: if you remember the exact words the
+    /// source used, reach for `-m bm25` (tokens) or `-m regex` (literal phrase)
+    /// — they nail it. If you only remember the gist, use `--rerank` and phrase
+    /// the query in the source's own vocabulary, not an abstract summary.
     Search {
         /// Natural language or code query.
         query: String,
