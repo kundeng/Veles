@@ -128,7 +128,7 @@ fn tools() -> Vec<Tool> {
     vec![
         Tool {
             name: "search".into(),
-            description: "Search a codebase with a natural-language or code query. Pass `repo` as a local directory path or an https:// git URL. The index is cached after the first call, so repeat queries are fast. Use `lang`, `path`, `exclude`, and `min_score` to narrow noisy queries.".into(),
+            description: "Search a codebase OR a prose corpus (Markdown, text, .rst, Quarto/.qmd, R Markdown/.rmd, subtitles/.srt/.vtt) with a natural-language or code query. Pass `repo` as a local directory path or an https:// git URL. The index is cached after the first call, so repeat queries are fast. Use `lang`, `path`, `exclude`, and `min_score` to narrow noisy queries. For prose relevance set `rerank: true`.".into(),
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -142,8 +142,8 @@ fn tools() -> Vec<Tool> {
                     },
                     "mode": {
                         "type": "string",
-                        "enum": ["hybrid", "semantic", "bm25"],
-                        "description": "Search mode. 'hybrid' is best for most queries."
+                        "enum": ["hybrid", "semantic", "bm25", "regex"],
+                        "description": "Search mode. 'hybrid' (BM25 + semantic, RRF-fused) is best for most queries; 'semantic' for fuzzy/concept; 'bm25' for exact identifiers/tokens; 'regex' (alias 'grep') for literal/regex substring over raw text (case-insensitive). For prose relevance, prefer 'hybrid' with rerank: true."
                     },
                     "top_k": {
                         "type": "integer",

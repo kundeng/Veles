@@ -308,6 +308,23 @@ pub static FILE_TYPES: &[(&str, FileType)] = &[
             category: FileCategory::Document,
         },
     ),
+    // Subtitle / caption transcripts (SubRip, WebVTT) — video/audio transcripts.
+    // Prose category; the timestamp/index cue lines are minor noise the prose
+    // chunker tolerates (sentence text dominates each chunk).
+    (
+        ".srt",
+        FileType {
+            language: "srt",
+            category: FileCategory::Document,
+        },
+    ),
+    (
+        ".vtt",
+        FileType {
+            language: "vtt",
+            category: FileCategory::Document,
+        },
+    ),
     // Line-delimited JSON — chat/agent transcripts, logs, event streams.
     (
         ".jsonl",
@@ -492,6 +509,8 @@ mod tests {
         assert_eq!(language_for_path(Path::new("report.qmd")), Some("quarto"));
         assert_eq!(language_for_path(Path::new("analysis.rmd")), Some("rmarkdown"));
         assert_eq!(language_for_path(Path::new("Analysis.Rmd")), Some("rmarkdown"));
+        assert_eq!(language_for_path(Path::new("captions.srt")), Some("srt"));
+        assert_eq!(language_for_path(Path::new("captions.vtt")), Some("vtt"));
         assert_eq!(language_for_path(Path::new("Makefile")), None);
     }
 

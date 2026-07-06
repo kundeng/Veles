@@ -43,7 +43,13 @@ const CODE_HARD_CAP_CHARS: usize = 6000;
 pub fn is_prose_language(language: Option<&str>) -> bool {
     matches!(
         language,
-        None | Some("text") | Some("markdown") | Some("rst") | Some("quarto") | Some("rmarkdown")
+        None | Some("text")
+            | Some("markdown")
+            | Some("rst")
+            | Some("quarto")
+            | Some("rmarkdown")
+            | Some("srt")
+            | Some("vtt")
     )
 }
 
@@ -357,6 +363,8 @@ mod tests {
         assert!(is_prose_language(Some("quarto")));
         assert!(is_prose_language(Some("rmarkdown")));
         assert!(is_prose_language(Some("markdown")));
+        assert!(is_prose_language(Some("srt")));
+        assert!(is_prose_language(Some("vtt")));
         assert!(is_prose_language(None));
         assert!(!is_prose_language(Some("rust")));
     }
