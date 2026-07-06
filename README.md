@@ -50,6 +50,19 @@ Originally inspired by [Semble](https://github.com/MinishLab/semble) — Veles s
 
 ## Install
 
+**This fork (dashboard + prose/rerank build) — recommended.** Prebuilt `veles`
+binary for macOS (arm64) and Linux (x86_64), auto-signed on macOS. Use this on
+every machine so they all get the same fork build:
+
+```sh
+curl -fsSL https://github.com/kundeng/Veles/releases/download/dashboard-latest/install.sh | bash
+# installs to ~/.cargo/bin/veles (override with VELES_INSTALL_DIR=...)
+# checksums: releases/download/dashboard-latest/SHA256SUMS.txt
+veles --version    # → veles 0.6.1
+```
+
+<details><summary>Upstream / other install paths (stock build, no dashboard)</summary>
+
 ```sh
 # Linux / macOS — prebuilt binary (one-liner)
 curl --proto '=https' --tlsv1.2 -LsSf \
@@ -69,8 +82,10 @@ gh release download --repo julymetodiev/Veles --pattern '*linux-gnu*'   # or bro
 #   https://github.com/julymetodiev/Veles/releases/latest
 
 # Verify (optional)
-veles --version    # → veles 0.6.0
+veles --version    # → veles 0.6.1
 ```
+
+</details>
 
 See **[INSTALL.md](INSTALL.md)** for SHA-256 verification and other
 install paths.
